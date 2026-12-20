@@ -102,7 +102,7 @@ By case (correct out of 5):
 
 - H5: before the guard, v2 answered `price` in 5/5 runs; the guard changed all 5 to `unknown`.
 - H1 is still unsolved: both versions answered `both` in 3/5 runs although all evidence was present.
-- Latency, tokens and estimated cost per held-out run: v1 averaged 3.05 s and 919.4 tokens ($0.0034–$0.0138); v2 averaged 2.98 s and 790.7 tokens ($0.0030–$0.0119). One v1 run hit the 6-call limit (2,490 tokens); without it, v1 averaged 854.0 tokens, about 7% more than v2.
+- Latency and tokens per held-out run, and estimated total cost (25 runs): v1 averaged 3.05 s and 919.4 tokens ($0.0034–$0.0138); v2 averaged 2.98 s and 790.7 tokens ($0.0030–$0.0119). One v1 run hit the 6-call limit (2,490 tokens); without it, v1 averaged 854.0 tokens, about 7% more than v2.
 
 ## Verify `frozen_manifest.json`
 
@@ -130,7 +130,9 @@ The manifest also stores the cases, both prompts and the scoring function source
 
 ## Demo video
 
-`demo/sentry_agent_tracing_demo.mp4` is a 50-second walkthrough of the problem, the v1 failure, the two fixes, the held-out timeout case and the frozen results.
+`demo/sentry_agent_tracing_demo.mp4` is a 59-second walkthrough of the problem, the v1 failure, the two fixes, the held-out timeout case, the frozen results and a live terminal run.
+
+The live terminal scene replays the real output of one v2 run on held-out H5 (`live_h5_demo.py`), followed by `score_heldout_offline.py` and `verify_frozen_hashes.py`.
 
 ## Screenshots
 
@@ -141,7 +143,7 @@ The manifest also stores the cases, both prompts and the scoring function source
 
 ## AI disclosure
 
-Woong-gi Kim selected the problem, budget cap and constraints. AI assistants wrote the code, ran the benchmarks and drafted the post. Woong-gi Kim reviewed and approved the final version.
+Woongki Kim selected the problem, budget cap and constraints. AI assistants wrote the code, ran the benchmarks and drafted the post. Woongki Kim reviewed and approved the final version.
 
 ## Offline verification of held-out results
 
