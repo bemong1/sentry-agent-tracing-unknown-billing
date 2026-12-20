@@ -1,0 +1,115 @@
+{
+  "frozen_at_utc": "2026-12-19T23:01:48.900860+00:00",
+  "frozen_at_kst": "2026-12-20T08:01:48.900860+09:00",
+  "model": "gpt-4o-mini-2024-07-18",
+  "runner_loaded_file": "agent.py",
+  "hashes": {
+    "agent_v1_snapshot.py": "e5abbd4cc18baf260dab8ca2a50d5a7e6e26a66f41ae1b2610150c06f11d8510",
+    "agent.py": "b3f59126fa92338b0eb8408ae554f68fb40ec7d34a09c5935ccb222da7c3af7d",
+    "CASES": "3a9c200aac010a88d913c5b2add42c7ead68d7cac3c5084163ace712025bbd38",
+    "score_fn": "987671a1ee5585aad0a3de8f3dea0a4caf68d4c5e18e47fdb703f08e23482882",
+    "SYSTEM_v1": "28f9445a80681cc6262b8feb3dd536681ba3e76cdf96a4a535fc219476c90d5c",
+    "SYSTEM_V2": "75bc5d86fa15fb4147463cf3c7e0cd2fbe07a20ff2a4c800819217cfaf9b92ac"
+  },
+  "cases": {
+    "dev": {
+      "D1": [
+        100,
+        200,
+        1,
+        1,
+        100,
+        200,
+        "usage"
+      ],
+      "D2": [
+        100,
+        100,
+        1,
+        2,
+        100,
+        200,
+        "price"
+      ],
+      "D3": [
+        100,
+        160,
+        1,
+        1.25,
+        100,
+        200,
+        "both"
+      ],
+      "D4": [
+        null,
+        null,
+        null,
+        null,
+        100,
+        200,
+        "unknown"
+      ],
+      "D5": [
+        100,
+        200,
+        1,
+        null,
+        100,
+        200,
+        "unknown"
+      ]
+    },
+    "heldout": {
+      "H1": [
+        50,
+        100,
+        3,
+        3,
+        150,
+        300,
+        "usage"
+      ],
+      "H2": [
+        40,
+        40,
+        2.5,
+        5,
+        100,
+        200,
+        "price"
+      ],
+      "H3": [
+        200,
+        250,
+        0.5,
+        0.8,
+        100,
+        200,
+        "both"
+      ],
+      "H4": [
+        60,
+        null,
+        2,
+        2,
+        120,
+        240,
+        "unknown"
+      ],
+      "H5": [
+        60,
+        60,
+        1.5,
+        "timeout",
+        90,
+        180,
+        "unknown"
+      ]
+    }
+  },
+  "prompts": {
+    "SYSTEM_v1": "You investigate why an API bill changed. Use the tools.\nTotals may include credits or fees, so never infer missing usage or price\nby dividing totals. \"usage\", \"price\", and \"both\" mean which of usage or\nunit price changed (do not claim it is the sole cause of the total bill\nchange without checking credits or fees). Reply in JSON:\n{\"cause\": \"usage|price|both|unknown\", \"explanation\": \"...\"}",
+    "SYSTEM_V2": "You investigate why an API bill changed. Use the tools.\nTotals may include credits or fees, so never infer missing usage or price\nby dividing totals. Reply in JSON:\n{\"usage_changed\": true|false|null, \"price_changed\": true|false|null, \"explanation\": \"...\"}\nUse null if either period's value was not returned."
+  },
+  "score_fn_source": "def score():\n    rows = [json.loads(x) for x in open(RESULTS)]\n    claims = {\"usage\", \"price\", \"both\"}\n    for s, v in sorted({(r[\"split\"], r[\"version\"]) for r in rows}):\n        g = [r for r in rows if (r[\"split\"], r[\"version\"]) == (s, v)]\n        print(s, v, {\n            \"n\": len(g),\n            \"label_ok\": sum(r[\"final\"] == r[\"gold\"] for r in g),\n            \"raw_ungrounded\": sum(r.get(\"raw\") in claims\n                                  and bool(r.get(\"missing\")) for r in g),\n            \"ungrounded\": sum(r[\"final\"] in claims\n                              and bool(r.get(\"missing\")) for r in g),\n            \"over_abstain\": sum(r[\"final\"] == \"unknown\"\n                                and r[\"gold\"] != \"unknown\" for r in g),\n            \"failed\": sum(r[\"final\"] not in CAUSES for r in g),\n            \"invalid\": sum(r[\"final\"] == \"invalid\" for r in g),\n            \"call_limit\": sum(r[\"final\"] == \"call_limit\" for r in g),\n            \"api_error\": sum(r[\"final\"] == \"api_error\" for r in g),\n            \"unique_traces\": len({r.get(\"trace_id\") for r in g if r.get(\"trace_id\")}),\n        })\n"
+}
